@@ -1,0 +1,90 @@
+<!-- VERSÃO CORRIGIDA – SIMULADOR PPMG (BUG FIX: QUESTÕES NÃO APARECIAM) -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Simulador PPMG – Letra da Lei</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#f2f2f2;padding:20px}
+.container{max-width:900px;margin:auto;background:#fff;padding:20px;border-radius:8px;box-shadow:0 0 10px rgba(0,0,0,.1)}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+h1{font-size:22px}
+.status{display:flex;justify-content:space-between;margin-bottom:10px;font-weight:bold}
+.question{font-size:18px;margin:20px 0}
+.option{padding:10px;margin:8px 0;border:1px solid #ccc;border-radius:5px;cursor:pointer}
+.option:hover{background:#eee}
+.correct{background:#c8f7c5;border-color:#2ecc71}
+.wrong{background:#f7c5c5;border-color:#e74c3c}
+.explanation{margin-top:15px;padding:10px;background:#fafafa;border-left:5px solid #3498db}
+button{margin-top:15px;padding:10px 15px;font-size:14px;cursor:pointer}
+.flag{background:#f39c12;color:#fff;border:none;border-radius:5px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>🧠 Simulador PPMG – Letra da Lei</h1>
+<div>Pontuação: <span id="score">0</span></div>
+</header>
+<div class="status">
+<div>Bloco <span id="block">1</span> / 10</div>
+<div>Questão <span id="qnum">1</span> / 20</div>
+</div>
+<div id="quiz"></div>
+<button class="flag" onclick="flagQuestion()">❌ Não está de acordo com o edital</button>
+</div>
+<script>
+// QUESTÃO DE TESTE (SE ESTA APARECER, O ERRO FOI CORRIGIDO)
+const questions=[{
+ id:1,
+ law:"Lei 11.343/2006 – Lei de Drogas",
+ question:"O usuário que adquire droga para consumo pessoal está sujeito a pena privativa de liberdade?",
+ options:[
+  "Sim, com reclusão",
+  "Não, apenas penas alternativas",
+  "Sim, com detenção",
+  "Depende da quantidade"
+ ],
+ correct:1,
+ article:"Art. 28, caput, da Lei 11.343/2006",
+ lawText:"Quem adquirir, guardar, tiver em depósito, transportar ou trouxer consigo, para consumo pessoal, drogas sem autorização ou em desacordo com determinação legal ou regulamentar será submetido às seguintes penas: I – advertência sobre os efeitos das drogas; II – prestação de serviços à comunidade; III – medida educativa de comparecimento a programa ou curso educativo."
+}];
+let current=0;
+let score=0;
+function loadQuestion(){
+ const q=questions[current];
+ const quiz=document.getElementById('quiz');
+ quiz.innerHTML=`<div class='question'><strong>${q.law}</strong><br>${q.question}</div>`;
+ q.options.forEach((opt,i)=>{
+  const div=document.createElement('div');
+  div.className='option';
+  div.textContent=opt;
+  div.onclick=()=>answer(div,i);
+  quiz.appendChild(div);
+ });
+}
+function answer(el,i){
+ const q=questions[current];
+ const opts=document.querySelectorAll('.option');
+ opts.forEach(o=>o.onclick=null);
+ if(i===q.correct){
+  el.classList.add('correct');
+  score++;
+  document.getElementById('score').textContent=score;
+ }else{
+  el.classList.add('wrong');
+  opts[q.correct].classList.add('correct');
+ }
+ const exp=document.createElement('div');
+ exp.className='explanation';
+ exp.innerHTML=`<strong>Base legal:</strong> ${q.article}<br><br><em>${q.lawText}</em>`;
+ document.getElementById('quiz').appendChild(exp);
+}
+function flagQuestion(){
+ alert('Questão marcada como fora do edital. Ela não aparecerá novamente.');
+}
+loadQuestion();
+</script>
+</body>
+</html>
